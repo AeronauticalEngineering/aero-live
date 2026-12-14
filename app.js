@@ -1,5 +1,5 @@
 'use strict';
-// V1.6 — ใส่ URL /exec เดิมก่อนอัปโหลด
+// V1.7 — ใส่ URL /exec เดิมก่อนอัปโหลด
 const API_URL='https://script.google.com/macros/s/AKfycbxvMGsigVA7wOLan6YC1ML2DnNJmrREHNZ1ifYb-tU7O8GtAeN5wl0ZTj9rHcuFCaG_/exec';
 const $=id=>document.getElementById(id);const defaults={DisplayTitle:'AERO LIVE DISPLAY',Subtitle:'PORTFOLIO 2570',DefaultDuration:10,RefreshInterval:30,TransitionDuration:800,ImageFit:'contain',TimeZone:'Asia/Bangkok',ShowClock:true,ShowProgress:true,ShowSlideNumber:true};
 let config={slides:[],services:[],settings:defaults},pending=null,index=0,front='a',timer,signature='',serviceSignature='',running=false;
@@ -14,7 +14,9 @@ async function advance(){clearTimeout(timer);if(pending){const old=config.slides
 async function refresh(){try{if(!url(API_URL))throw Error('setup');const response=await fetch(API_URL,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('http');const data=await response.json();if(!data.ok||!Array.isArray(data.slides)||!Array.isArray(data.services))throw Error('data');data.slides=data.slides.filter(r=>imageUrl(r.ImageURL));const key=JSON.stringify(data);if(key!==signature){signature=key;if(!running){apply(data);running=true;advance();}else {pending=data;config.services=data.services;renderServices();}try{localStorage.setItem('aero-config',key)}catch{}}$('status').textContent='LIVE';$('status').dataset.state='live';}catch{$('status').dataset.state='offline';$('status').textContent=url(API_URL)?'OFFLINE · ข้อมูลล่าสุด':'กรุณาตั้งค่า API URL';}finally{setTimeout(refresh,1000*clamp((pending||config).settings.RefreshInterval,30,10,300));}}
 function clock(){const now=new Date();let zone=String(config.settings.TimeZone||'Asia/Bangkok');try{new Intl.DateTimeFormat('th-TH',{timeZone:zone})}catch{zone='Asia/Bangkok'};$('clock').textContent=now.toLocaleTimeString('th-TH',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit'});$('date').textContent=now.toLocaleDateString('th-TH',{timeZone:zone,dateStyle:'long'});}
 const full=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function syncFullscreen(){const b=$('fullscreen');b.title=full()?'ออกจากเต็มจอ':'เต็มจอ';b.setAttribute('aria-label',b.title);}
+function layoutStage(){const main=document.querySelector("main");const gap=parseFloat(getComputedStyle(main).columnGap)||0;const w=main.clientWidth-gap;const h=main.clientHeight;if(w>0&&h>0){const stage=Math.min(h*1.6,w*.76);main.style.setProperty("--stage-width",stage+"px");}}
+const layoutObserver=new ResizeObserver(layoutStage);layoutObserver.observe(document.querySelector("main"));window.addEventListener("resize",layoutStage);
+function syncFullscreen(){requestAnimationFrame(layoutStage);const b=$('fullscreen');b.title=full()?'ออกจากเต็มจอ':'เต็มจอ';b.setAttribute('aria-label',b.title);}
 $('fullscreen').onclick=async()=>{try{if(full()){const f=document.exitFullscreen||document.webkitExitFullscreen;await f.call(document);}else{const el=document.documentElement;const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)await f.call(el);else alert('เบราว์เซอร์ไม่รองรับโหมดเต็มจอ');}}catch(e){console.warn(e);}syncFullscreen();};
 document.addEventListener('fullscreenchange',syncFullscreen);document.addEventListener('webkitfullscreenchange',syncFullscreen);
 clock();setInterval(clock,1000);apply(config);try{const cached=JSON.parse(localStorage.getItem('aero-config'));if(cached?.ok){apply(cached);signature=JSON.stringify(cached);running=true;advance();}}catch{}refresh();
