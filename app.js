@@ -1,6 +1,6 @@
 'use strict';
 // V1.4 — ใส่ URL /exec เดิมก่อนอัปโหลด
-const API_URL='PASTE_GOOGLE_APPS_SCRIPT_EXEC_URL';
+const API_URL='https://script.google.com/macros/s/AKfycbxvMGsigVA7wOLan6YC1ML2DnNJmrREHNZ1ifYb-tU7O8GtAeN5wl0ZTj9rHcuFCaG_/exec';
 const $=id=>document.getElementById(id);const defaults={DisplayTitle:'AERO LIVE DISPLAY',Subtitle:'PORTFOLIO 2570',DefaultDuration:10,RefreshInterval:30,TransitionDuration:800,ImageFit:'contain',TimeZone:'Asia/Bangkok',ShowClock:true,ShowProgress:true,ShowSlideNumber:true};
 let config={slides:[],services:[],settings:defaults},pending=null,index=0,front='a',timer,signature='',serviceSignature='',running=false;
 const yes=v=>String(v).toLowerCase()==='true';const clamp=(v,d,min,max)=>Math.min(max,Math.max(min,Number(v)||d));
